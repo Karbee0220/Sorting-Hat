@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sorting Hat Ceremony</title>
+  <style>
+    :root{
+      --bg1:#050816; --bg2:#0b1020; --bg3:#120f1f; --gold:#fbbf24; --gold2:#fde68a; --text:#f8fafc;
+      --panel:rgba(255,255,255,.06); --border:rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box} html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:
+      radial-gradient(circle at top, rgba(99,102,241,.18), transparent 35%),
+      linear-gradient(180deg,var(--bg3) 0%, var(--bg2) 55%, var(--bg1) 100%);}
+    body{overflow-x:hidden}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    .hero, .panel{border:1px solid var(--border);background:var(--panel);backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:28px}
+    .hero{position:relative;overflow:hidden;padding:28px}
+    .hero::before,.hero::after{content:"";position:absolute;inset:-20%;pointer-events:none;background:
+      radial-gradient(circle at 18% 20%, rgba(255,255,255,.12), transparent 16%),
+      radial-gradient(circle at 78% 26%, rgba(251,191,36,.12), transparent 14%),
+      radial-gradient(circle at 50% 82%, rgba(168,85,247,.12), transparent 16%);
+      opacity:.8}
+    .hero::after{background:linear-gradient(120deg, transparent 0%, rgba(255,255,255,.08) 50%, transparent 100%);animation:shine 8s linear infinite}
+    @keyframes shine{0%{transform:translateX(-30%)}100%{transform:translateX(30%)}}
+    h1{margin:0;font-size:clamp(2.1rem,5vw,4rem);line-height:1.02;letter-spacing:-.03em}
+    h2{margin:.25rem 0 0;font-size:clamp(1.4rem,3vw,2.2rem)}
+    p{line-height:1.6}
+    .sub{max-width:820px;color:rgba(248,250,252,.82);font-size:1.05rem}
+    .badge{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .9rem;border-radius:999px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.25);color:#fef3c7;font-weight:700;font-size:.9rem}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px}
+    @media (max-width: 900px){.grid{grid-template-columns:1fr}}
+    .panel{padding:22px}
+    label{display:block;font-weight:700;color:rgba(255,255,255,.75);margin:14px 0 8px}
+    select,button,input{font:inherit}
+    select,input{width:100%;padding:14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);outline:none}
+    select option{color:#111}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{cursor:pointer;border:0;border-radius:999px;padding:14px 20px;font-weight:800;transition:.2s transform,.2s opacity,.2s background;display:inline-flex;align-items:center;gap:.5rem}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:var(--gold);color:#111827}
+    .btn.secondary{background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.14)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .progress-wrap{height:12px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+    .progress{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .35s ease}
+    .card{margin-top:18px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);border-radius:24px;padding:20px}
+    .question{font-size:clamp(1.45rem,2vw,2rem);margin:10px 0 18px;font-weight:800}
+    .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media (max-width: 650px){.choices{grid-template-columns:1fr}}
+    .choice{padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;text-align:left;cursor:pointer;transition:.2s background,.2s border,.2s transform}
+    .choice:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+    .choice.selected{border-color:rgba(251,191,36,.7);background:rgba(251,191,36,.15);box-shadow:0 0 0 3px rgba(251,191,36,.07)}
+    .right-list{display:grid;gap:12px}
+    .housebox{border-radius:24px;padding:16px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.04));overflow:hidden;position:relative}
+    .housebox .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .emblem{font-size:1.65rem}
+    .tag{font-size:.95rem;color:rgba(255,255,255,.72)}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .pill{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:.9rem}
+    .reveal{position:relative;overflow:hidden;border-radius:28px;padding:28px;border:1px solid rgba(251,191,36,.22);background:linear-gradient(135deg, rgba(0,0,0,.92), rgba(76,29,149,.92), rgba(15,23,42,.92));box-shadow:0 0 70px rgba(168,85,247,.16)}
+    .reveal::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 20%, rgba(251,191,36,.22), transparent 18%), radial-gradient(circle at 82% 28%, rgba(168,85,247,.18), transparent 20%), radial-gradient(circle at 50% 82%, rgba(59,130,246,.18), transparent 18%)}
+    .reveal > *{position:relative;z-index:1}
+    .house-badge{display:inline-flex;align-items:center;gap:12px;padding:16px 20px;border-radius:24px;color:#fff;margin-top:16px;box-shadow:0 20px 30px rgba(0,0,0,.25)}
+    .house-badge .icon{font-size:2.4rem}
+    .hidden{display:none!important}
+    .pulse{animation:pulse 1.2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+    .hat{font-size:2.7rem;display:inline-block}
+    .hat-wobble{animation:wobble 1.15s ease-in-out infinite}
+    @keyframes wobble{0%,100%{transform:rotate(-5deg) translateY(0)}25%{transform:rotate(5deg) translateY(-2px)}50%{transform:rotate(-4deg) translateY(0)}75%{transform:rotate(4deg) translateY(-1px)}}
+    .confetti{pointer-events:none;position:absolute;inset:0;background:
+      radial-gradient(circle at 15% 20%, rgba(251,191,36,.35), transparent 10%),
+      radial-gradient(circle at 80% 28%, rgba(168,85,247,.28), transparent 11%),
+      radial-gradient(circle at 55% 80%, rgba(59,130,246,.28), transparent 10%);
+      opacity:0;transition:opacity .2s ease}
+    .confetti.show{opacity:1}
+    .notes{font-size:.95rem;color:rgba(255,255,255,.72)}
+    .mini{font-size:.85rem;color:rgba(255,255,255,.58)}
+    .footer{margin-top:16px;font-size:.85rem;color:rgba(255,255,255,.5)}
+    .screen-blocker{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+    .screen-blocker.show{display:flex}
+    .screen-blocker .box{max-width:540px;text-align:center;background:rgba(14,18,32,.95);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+    .screen-blocker h3{margin:0 0 10px;font-size:2rem}
+  </style>
+</head>
+<body>
+  <div class="screen-blocker" id="fullscreenPrompt">
+    <div class="box">
+      <h3>Enter the Great Hall</h3>
+      <p class="notes">For the best effect, start the ceremony in full screen. Click the button below to continue.</p>
+      <div class="row" style="justify-content:center;margin-top:18px;">
+        <button class="btn primary" id="startFullscreenBtn">Start Ceremony</button>
+        <button class="btn secondary" id="skipFullscreenBtn">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge">✨ Day One Sorting Hat Ceremony</div>
+      <h1 style="margin-top:14px;">The Great House Reveal</h1>
+      <p class="sub">Students answer a few magical questions, but the Sorting Hat already knows where each adventurer belongs. Choose a student, begin the ceremony, and reveal their house with full wizarding drama.</p>
+      <div class="row" style="margin-top:22px;">
+        <button class="btn primary" id="beginBtn">Begin Ceremony</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+      </div>
+      <div class="panel" style="margin-top:18px;padding:18px;background:rgba(0,0,0,.22);border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:none;backdrop-filter:none;">
+        <label for="studentSelect" style="margin-top:0;">Select a student</label>
+        <select id="studentSelect"></select>
+        <p class="mini" style="margin:10px 0 0;">The house reveal is fixed by roster, no matter which answers are chosen.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+          <div>
+            <div class="mini">Ceremony progress</div>
+            <div id="statusText" style="font-size:1.2rem;font-weight:800;margin-top:4px;">Ready to begin</div>
+          </div>
+          <div id="progressLabel" style="padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);">0%</div>
+        </div>
+        <div class="progress-wrap" style="margin-top:14px;"><div class="progress" id="progressBar"></div></div>
+
+        <div id="introCard" class="card">
+          <h2>Welcome to the Sorting Ceremony</h2>
+          <p class="notes">The Sorting Hat will ask a few fun questions. The answers are only for show — the house outcome is already chosen for your class roster.</p>
+          <div class="pills">
+            <span class="pill">Magical questions</span>
+            <span class="pill">Fixed house reveal</span>
+            <span class="pill">Fullscreen opening</span>
+            <span class="pill">Magic chime</span>
+          </div>
+        </div>
+
+        <div id="questionCard" class="card hidden">
+          <div style="display:flex;align-items:center;gap:10px;color:#fcd34d;">
+            <span id="questionIcon" class="hat">🎩</span>
+            <div class="mini" style="text-transform:uppercase;letter-spacing:.18em;font-weight:800;">Magical Question</div>
+          </div>
+          <div id="questionText" class="question"></div>
+          <div id="choices" class="choices"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+            <button class="btn primary" id="nextBtn" disabled>Next Question</button>
+          </div>
+        </div>
+
+        <div id="revealCard" class="reveal hidden" style="margin-top:18px;">
+          <div id="confetti" class="confetti"></div>
+          <div style="display:flex;align-items:center;gap:10px;color:#fcd34d;text-transform:uppercase;letter-spacing:.2em;font-weight:800;font-size:.9rem;">The Sorting Hat has decided</div>
+          <h2 id="revealTitle" style="margin-top:10px;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.02;margin-bottom:0;"></h2>
+          <p id="revealTagline" style="font-size:1.05rem;max-width:800px;color:rgba(255,255,255,.82);"></p>
+          <div id="houseBadge" class="house-badge"></div>
+          <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px;gap:14px;">
+            <div class="panel" style="padding:18px;background:rgba(255,255,255,.06);border-radius:24px;">
+              <div class="mini" style="text-transform:uppercase;letter-spacing:.18em;">Your housemates</div>
+              <ul id="housemates" style="margin:12px 0 0;padding-left:20px;font-size:1.02rem;line-height:1.8;"></ul>
+            </div>
+            <div class="panel" style="padding:18px;background:rgba(255,255,255,.06);border-radius:24px;">
+              <div class="mini" style="text-transform:uppercase;letter-spacing:.18em;">Next step</div>
+              <p class="notes">Use this house group for teams, table groups, or magical challenges on day one.</p>
+              <p class="notes" style="background:rgba(0,0,0,.22);padding:14px;border-radius:18px;border:1px solid rgba(255,255,255,.08);">You can screenshot this reveal or connect it to a teacher-led first-day activity.</p>
+            </div>
+          </div>
+          <div class="row" style="margin-top:16px;">
+            <button class="btn primary" id="sortAnotherBtn">Sort Another Student</button>
+            <button class="btn secondary" id="startOverBtn">Start Over</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2 style="margin-top:0;">House Roster</h2>
+        <p class="notes">These assignments stay fixed no matter what a student answers.</p>
+        <div id="houseList" class="right-list"></div>
+      </aside>
+    </div>
+
+    <div class="footer">Tip: post the hosted link in Google Classroom as a Material or Assignment.</div>
+  </div>
+
+  <script>
+    const houses = {
+      Gryffindor: { emblem: '🦁', color: 'linear-gradient(90deg, #b91c1c, #f59e0b)', tagline: 'Bravery, daring, and bold hearts.', students: ['Briella', 'Alejandra', 'Abel'] },
+      Ravenclaw: { emblem: '🦅', color: 'linear-gradient(90deg, #0369a1, #6366f1)', tagline: 'Wisdom, wit, and curious minds.', students: ['Mileena', 'Milania', 'Mauricio'] },
+      Hufflepuff: { emblem: '🦡', color: 'linear-gradient(90deg, #a16207, #fbbf24)', tagline: 'Kindness, patience, and steady loyalty.', students: ['Aolanis', 'Luis', 'Irvin', 'Naomi'] },
+      Slytherin: { emblem: '🐍', color: 'linear-gradient(90deg, #065f46, #22c55e)', tagline: 'Ambition, resourcefulness, and purpose.', students: ['Kamereran', 'Esther', 'Josiah', 'Valeria'] },
+      Wampus: { emblem: '🐈', color: 'linear-gradient(90deg, #c2410c, #f43f5e)', tagline: 'Courage, instinct, and fierce spirit.', students: ['Skyler', 'Maya', 'River'] },
+      'Horned Serpent': { emblem: '🐍', color: 'linear-gradient(90deg, #0f766e, #06b6d4)', tagline: 'Learning, insight, and sharp thinking.', students: ['Yareni', 'Ezekial', 'Itzel'] },
+      Pukwudgie: { emblem: '🪄', color: 'linear-gradient(90deg, #6d28d9, #d946ef)', tagline: 'Creativity, independence, and quiet magic.', students: ['Alyehia', 'Adriel', 'Julissa'] },
+      Thunderbirds: { emblem: '⚡', color: 'linear-gradient(90deg, #0e7490, #2563eb)', tagline: 'Energy, vision, and soaring dreams.', students: ['Angel', 'Samuel', 'Adaleen'] },
+    };
+
+    const questions = [
+      { icon: '🎩', q: 'You discover a mysterious door. What do you do?', options: ['Open it immediately', 'Research it first', 'Find friends to come with you', 'Look for another entrance'] },
+      { icon: '🛡️', q: 'Which quality do you admire most?', options: ['Bravery', 'Loyalty', 'Curiosity', 'Ambition'] },
+      { icon: '📚', q: 'What kind of magical class sounds best?', options: ['Potions', 'Care of Magical Creatures', 'Charms', 'Flying'] },
+      { icon: '🪶', q: 'Pick a magical object.', options: ['Invisibility Cloak', 'Time Turner', 'Marauder\'s Map', 'Enchanted Compass'] },
+      { icon: '✨', q: 'Choose a magical destination.', options: ['Hidden castle', 'Ancient library', 'Enchanted forest', 'Floating islands'] },
+    ];
+
+    const studentNames = Object.values(houses).flatMap(h => h.students);
+    const houseOrder = Object.keys(houses);
+
+    const els = {
+      beginBtn: document.getElementById('beginBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      studentSelect: document.getElementById('studentSelect'),
+      startFullscreenBtn: document.getElementById('startFullscreenBtn'),
+      skipFullscreenBtn: document.getElementById('skipFullscreenBtn'),
+      fullscreenPrompt: document.getElementById('fullscreenPrompt'),
+      statusText: document.getElementById('statusText'),
+      progressLabel: document.getElementById('progressLabel'),
+      progressBar: document.getElementById('progressBar'),
+      introCard: document.getElementById('introCard'),
+      questionCard: document.getElementById('questionCard'),
+      revealCard: document.getElementById('revealCard'),
+      questionText: document.getElementById('questionText'),
+      questionIcon: document.getElementById('questionIcon'),
+      choices: document.getElementById('choices'),
+      nextBtn: document.getElementById('nextBtn'),
+      revealTitle: document.getElementById('revealTitle'),
+      revealTagline: document.getElementById('revealTagline'),
+      houseBadge: document.getElementById('houseBadge'),
+      housemates: document.getElementById('housemates'),
+      houseList: document.getElementById('houseList'),
+      sortAnotherBtn: document.getElementById('sortAnotherBtn'),
+      startOverBtn: document.getElementById('startOverBtn'),
+      confetti: document.getElementById('confetti')
+    };
+
+    let state = {
+      started: false,
+      opening: false,
+      revealed: false,
+      step: 0,
+      answers: Array(questions.length).fill(null),
+      student: '',
+      selectedChoice: null,
+    };
+
+    const audio = { ctx: null };
+
+    function houseForStudent(name) {
+      return houseOrder.find(h => houses[h].students.includes(name)) || null;
+    }
+
+    function playMagicChime() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audio.ctx) audio.ctx = new AudioContextClass();
+        const ctx = audio.ctx;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.12 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.38);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.12); osc.stop(now + i * 0.12 + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    async function enterFullscreen() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function renderHouseList() {
+      els.houseList.innerHTML = houseOrder.map(name => {
+        const h = houses[name];
+        return `
+          <div class="housebox" style="background:${h.color};">
+            <div style="background:rgba(0,0,0,.42);border-radius:22px;padding:16px;">
+              <div class="top">
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <div class="emblem">${h.emblem}</div>
+                  <div>
+                    <div style="font-size:1.1rem;font-weight:900;">${name}</div>
+                    <div class="tag">${h.tagline}</div>
+                  </div>
+                </div>
+                <div class="pill">${h.students.length} students</div>
+              </div>
+              <div class="pills">${h.students.map(s => `<span class="pill">${s}</span>`).join('')}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function setProgress() {
+      const pct = state.revealed ? 100 : state.started ? Math.round((state.step / questions.length) * 100) : 0;
+      els.progressBar.style.width = `${pct}%`;
+      els.progressLabel.textContent = `${pct}%`;
+      els.statusText.textContent = !state.started ? 'Ready to begin' : (state.revealed ? 'Reveal complete' : `Question ${Math.min(state.step + 1, questions.length)} of ${questions.length}`);
+    }
+
+    function showIntro() {
+      els.introCard.classList.remove('hidden');
+      els.questionCard.classList.add('hidden');
+      els.revealCard.classList.add('hidden');
+      setProgress();
+    }
+
+    function renderQuestion() {
+      const q = questions[state.step];
+      els.questionIcon.textContent = q.icon;
+      els.questionText.textContent = q.q;
+      els.choices.innerHTML = q.options.map((opt, idx) => {
+        const selected = state.answers[state.step] === idx ? 'selected' : '';
+        return `<button class="choice ${selected}" data-idx="${idx}">${opt}</button>`;
+      }).join('');
+      els.nextBtn.disabled = state.answers[state.step] === null;
+      els.nextBtn.textContent = state.step === questions.length - 1 ? 'Reveal House' : 'Next Question';
+      els.introCard.classList.add('hidden');
+      els.questionCard.classList.remove('hidden');
+      els.revealCard.classList.add('hidden');
+      setProgress();
+      els.choices.querySelectorAll('.choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.answers[state.step] = Number(btn.dataset.idx);
+          state.selectedChoice = Number(btn.dataset.idx);
+          renderQuestion();
+        });
+      });
+    }
+
+    function resetAll() {
+      state = { started: false, opening: false, revealed: false, step: 0, answers: Array(questions.length).fill(null), student: '', selectedChoice: null };
+      els.questionCard.classList.add('hidden');
+      els.revealCard.classList.add('hidden');
+      els.introCard.classList.remove('hidden');
+      els.confetti.classList.remove('show');
+      els.beginBtn.disabled = false;
+      els.beginBtn.textContent = 'Begin Ceremony';
+      setProgress();
+    }
+
+    function beginCeremony() {
+      const chosen = state.student || els.studentSelect.value;
+      if (!chosen) return;
+      state.student = chosen;
+      state.started = true;
+      state.revealed = false;
+      state.step = 0;
+      state.answers = Array(questions.length).fill(null);
+      els.beginBtn.textContent = 'The Hat is Waking...';
+      els.beginBtn.disabled = true;
+      els.fullscreenPrompt.classList.add('hidden');
+      playMagicChime();
+      state.opening = true;
+      setTimeout(() => { state.opening = false; renderQuestion(); }, 900);
+      showIntro();
+    }
+
+    function nextStep() {
+      if (state.answers[state.step] === null) return;
+      if (state.step < questions.length - 1) {
+        state.step += 1;
+        renderQuestion();
+      } else {
+        els.confetti.classList.add('show');
+        playMagicChime();
+        setTimeout(() => {
+          state.revealed = true;
+          const house = houseForStudent(state.student);
+          const data = houses[house];
+          els.revealTitle.textContent = `${state.student} belongs to ${house}!`;
+          els.revealTagline.textContent = data.tagline;
+          els.houseBadge.innerHTML = `<div class="icon">${data.emblem}</div><div><div style="font-size:.85rem;text-transform:uppercase;letter-spacing:.18em;opacity:.8;">House</div><div style="font-size:1.8rem;font-weight:900;">${house}</div></div>`;
+          els.houseBadge.style.background = data.color;
+          els.housemates.innerHTML = data.students.map(n => `<li>${n}</li>`).join('');
+          els.questionCard.classList.add('hidden');
+          els.revealCard.classList.remove('hidden');
+          els.confetti.classList.add('show');
+          els.beginBtn.disabled = false;
+          els.beginBtn.textContent = 'Begin Ceremony';
+          els.beginBtn.disabled = true;
+          setProgress();
+        }, 1000);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !state.started) beginCeremony();
+      if (e.key === 'ArrowRight' && state.started && !state.revealed) nextStep();
+    });
+
+    els.beginBtn.addEventListener('click', beginCeremony);
+    els.resetBtn.addEventListener('click', resetAll);
+    els.startFullscreenBtn.addEventListener('click', async () => { await enterFullscreen(); els.fullscreenPrompt.classList.add('hidden'); });
+    els.skipFullscreenBtn.addEventListener('click', () => { els.fullscreenPrompt.classList.add('hidden'); });
+    els.nextBtn.addEventListener('click', nextStep);
+    els.sortAnotherBtn.addEventListener('click', () => { state.started = false; state.revealed = false; state.step = 0; state.answers = Array(questions.length).fill(null); els.revealCard.classList.add('hidden'); els.questionCard.classList.add('hidden'); els.introCard.classList.remove('hidden'); els.beginBtn.disabled = false; els.beginBtn.textContent = 'Begin Ceremony'; els.confetti.classList.remove('show'); setProgress(); });
+    els.startOverBtn.addEventListener('click', resetAll);
+
+    renderHouseList();
+    els.studentSelect.innerHTML = `<option value="" selected disabled>Choose a student</option>` + studentNames.map(n => `<option value="${n}">${n}</option>`).join('');
+    els.studentSelect.addEventListener('change', (e) => { state.student = e.target.value; });
+    showIntro();
+
+  </script>
+</body>
+</html>
